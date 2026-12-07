@@ -43,8 +43,26 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // As rotas de API passam por aqui: é o proxy que renova o token vencido antes de a rota rodar
+  // Só onde o servidor lê o usuário numa página (Server Component não grava cookie: o token vencido tem de ser
+  // renovado aqui) e as páginas restritas. Cada passagem por aqui é uma chamada de função paga no Vercel.
+  // Rotas de API ficam de fora: elas renovam o token sozinhas (lá o cookie pode ser gravado). A exceção é
+  // /api/erros, que lê o usuário só depois de responder, quando já não dá para gravar cookie.
+  // Página nova que leia o usuário no servidor (getUser, getProfile, getProducts) entra nesta lista.
   matcher: [
-    "/((?!_next/static|_next/image|api/webhooks|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)",
+    "/",
+    "/admin/:path*",
+    "/auth/:path*",
+    "/cadastro",
+    "/carrinho",
+    "/checkout",
+    "/conta",
+    "/entrar",
+    "/enviar/:path*",
+    "/nova-senha",
+    "/pedido/:path*",
+    "/precos",
+    "/promocoes",
+    "/recuperar-senha",
+    "/api/erros",
   ],
 };

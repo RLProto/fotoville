@@ -23,6 +23,7 @@ import { formatBRL, plural } from "@/lib/format";
 import { decodeImage, loadImage } from "@/lib/decode-image";
 import { heicToJpeg, isHeic, looksLikeHeic } from "@/lib/heic";
 import { jpegName } from "@/lib/heic-format";
+import { notifyCartChanged } from "@/lib/cart-events";
 import { analyzeImage } from "@/lib/photo-render";
 import { minCopies, nearTier, regularPrice, unitPrice } from "@/lib/pricing";
 import { fileDetail, reportError } from "@/lib/report-error";
@@ -148,7 +149,10 @@ export function Uploader({
   }, []);
   function scheduleRefresh() {
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
-    refreshTimer.current = setTimeout(() => router.refresh(), 1200);
+    refreshTimer.current = setTimeout(() => {
+      router.refresh();
+      notifyCartChanged();
+    }, 1200);
   }
 
   useEffect(() => {
@@ -321,6 +325,7 @@ export function Uploader({
       setNotice("Todas as fotos foram removidas.");
       setToast("Todas as fotos foram removidas.");
       router.refresh();
+      notifyCartChanged();
     } catch (err) {
       reportError("fotos", err, { etapa: "remover todas", product: product.id, count: photos.length });
       setNotice("Não foi possível remover as fotos. Tente de novo.");
@@ -418,7 +423,8 @@ export function Uploader({
       setNotice(message);
       setToast(message);
     }
-    router.refresh(); // atualiza o contador do carrinho no topo
+    router.refresh(); // a lista volta certa pelo botão voltar do navegador
+    notifyCartChanged(); // contador do carrinho no topo
   }
 
   /** Atualização otimista: aplica na tela, grava no servidor e, se falhar, volta só o que mudou. */
@@ -496,6 +502,7 @@ export function Uploader({
     try {
       await api(`/api/photos/${photo.id}`, { method: "DELETE" });
       router.refresh();
+      notifyCartChanged();
     } catch (err) {
       reportError("fotos", err, { etapa: "remover foto", photo: photo.id });
       restore(photo, index);
@@ -556,6 +563,7 @@ export function Uploader({
       setNotice("Aplicado a todas as fotos.");
       setToast("Aplicado a todas as fotos.");
       router.refresh();
+      notifyCartChanged();
     } catch (err) {
       reportError("fotos", err, { etapa: "aplicar a todas", ...changes, count: before.length });
       setPhotos(before);

@@ -26,8 +26,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f3f5f7", colorScheme: "light" };
 
-// O cabeçalho mostra login e carrinho de quem está navegando: nada aqui pode ser pré-renderizado.
-export const dynamic = "force-dynamic";
+// Login e carrinho do cabeçalho são lidos no navegador (header-account.tsx): páginas sem dados do cliente
+// saem prontas do cache. Uma vez por dia elas são refeitas (o ano do rodapé, por exemplo).
+export const revalidate = 86400;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

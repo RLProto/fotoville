@@ -3,6 +3,7 @@
 import { CircleNotchIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { notifyCartChanged } from "@/lib/cart-events";
 
 /** Remove do carrinho todas as fotos de um tamanho, com confirmação em dois toques. */
 export function RemoveGroupButton({ productId, productName }: { productId: string; productName: string }) {
@@ -14,6 +15,7 @@ export function RemoveGroupButton({ productId, productName }: { productId: strin
     setLoading(true);
     await fetch(`/api/photos?product=${encodeURIComponent(productId)}`, { method: "DELETE" }).catch(() => {});
     router.refresh();
+    notifyCartChanged();
   }
 
   if (!confirming) {
