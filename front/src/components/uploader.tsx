@@ -961,13 +961,17 @@ export function Uploader({
                       <div className="relative">
                         <QuickFrame
                           src={thumbOf(photo)}
-                          label={`Ajustar ${photo.file_name}. Arraste para enquadrar.`}
+                          label={`Foto ${index + 1}: ajustar ${photo.file_name}. Arraste para enquadrar.`}
                           photo={photo}
                           product={product}
                           framing={framing}
                           onCommit={(crop) => patch(photo.id, { crop }).catch(() => setNotice("Não foi possível salvar o enquadramento."))}
                           onOpen={() => setEditing(photo)}
                         />
+                        {/* Número da foto: círculo com 1-2 algarismos, cápsula com 3-4 */}
+                        <span className="pointer-events-none absolute top-1.5 left-1.5 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-surface/95 px-2 font-display text-xs font-semibold text-ink tabular-nums shadow-lift ring-1 ring-rule">
+                          {index + 1}
+                        </span>
                         {/* Imprimir a foto inteira (sem cortar), sem abrir o editor */}
                         <button
                           type="button"
@@ -986,9 +990,8 @@ export function Uploader({
                           </span>
                         </button>
                       </div>
-                      <p className="mt-2 flex min-w-0 gap-1.5 text-xs text-ink-2" title={photo.file_name}>
-                        <span className="font-semibold text-ink tabular-nums">{index + 1}</span>
-                        <span className="truncate">{photo.file_name}</span>
+                      <p className="mt-2 truncate text-xs text-ink-2" title={photo.file_name}>
+                        {photo.file_name}
                       </p>
                       {lowRes && (
                         <p className="badge mt-1 self-start bg-warning-soft text-warning">
