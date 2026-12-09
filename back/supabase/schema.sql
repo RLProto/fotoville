@@ -610,7 +610,7 @@ begin
   ),
   pagos as (
     select (paid_at at time zone tz)::date as day, count(*) as paid, sum(total_cents) as revenue_cents
-    from public.orders where paid_at is not null and (paid_at at time zone tz)::date >= first_day group by 1
+    from public.orders where paid_at is not null and status <> 'cancelled' and (paid_at at time zone tz)::date >= first_day group by 1
   ),
   cadastros as (
     select (created_at at time zone tz)::date as day, count(*) as signups
@@ -629,7 +629,7 @@ begin
     order by d.day
   ),
   pagos_periodo as (
-    select * from public.orders where paid_at is not null and (paid_at at time zone tz)::date >= first_day
+    select * from public.orders where paid_at is not null and status <> 'cancelled' and (paid_at at time zone tz)::date >= first_day
   ),
   tamanhos as (
     select i.product_id, coalesce(pr.name, i.description) as name, sum(i.quantity) as copies

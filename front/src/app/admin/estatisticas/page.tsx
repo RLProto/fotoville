@@ -189,7 +189,7 @@ export default async function EstatisticasPage({ searchParams }: { searchParams:
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Tile label="Visitantes" value={fmtInt(t.visitors)} note={`${fmtInt(t.views)} páginas abertas`} />
         <Tile label="Pedidos pagos" value={fmtInt(t.paid)} note={`${fmtInt(t.orders)} criados, ${fmtPct(paidRate)} pagos`} />
-        <Tile label="Receita" value={formatBRL(t.revenue_cents)} note="pedidos pagos no período" />
+        <Tile label="Receita" value={formatBRL(t.revenue_cents)} note="pedidos pagos no período, sem cancelados" />
         <Tile label="Ticket médio" value={formatBRL(Math.round(ticket))} note="por pedido pago" />
         <Tile label="Conversão" value={fmtPct(conversion)} note="pedidos pagos por visitante" />
         <Tile label="Novos cadastros" value={fmtInt(t.signups)} />
