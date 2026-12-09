@@ -968,8 +968,8 @@ export function Uploader({
                           onCommit={(crop) => patch(photo.id, { crop }).catch(() => setNotice("Não foi possível salvar o enquadramento."))}
                           onOpen={() => setEditing(photo)}
                         />
-                        {/* Número da foto: círculo com 1-2 algarismos, cápsula com 3-4 */}
-                        <span className="pointer-events-none absolute top-1.5 left-1.5 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-surface/95 px-2 font-display text-xs font-semibold text-ink tabular-nums shadow-lift ring-1 ring-rule">
+                        {/* Número da foto, a 6px do topo e da esquerda do cartão: círculo com 1-2 algarismos, cápsula com 3-4 */}
+                        <span className="pointer-events-none absolute -top-1.5 -left-1.5 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-counter px-2 font-display text-xs font-semibold text-white tabular-nums shadow-print ring-2 ring-surface">
                           {index + 1}
                         </span>
                         {/* Imprimir a foto inteira (sem cortar), sem abrir o editor */}

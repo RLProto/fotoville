@@ -36,6 +36,9 @@
   --color-danger: #a3261d;
   --color-danger-soft: #fbe9e7;
 
+  /* Número da foto no envio */
+  --color-counter: #b42a22;
+
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
