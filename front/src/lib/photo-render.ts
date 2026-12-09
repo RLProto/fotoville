@@ -307,20 +307,14 @@ async function layoutCaption(
 const MAX_CANVAS_SIDE = 16384;
 
 /**
- * Resolução do arquivo de impressão, em dpi inteiro: a nativa da foto no papel (nenhum pixel
- * do cliente se perde), nunca abaixo de 300 (borda e legenda nítidas mesmo com foto pequena)
- * e no máximo o que o canvas do navegador aguenta.
+ * Resolução do arquivo de impressão: 300 dpi, o padrão da loja. Mais que isso não aparece no papel
+ * e só pesa no Photoshop. Limitada ao que o canvas do navegador aguenta.
  */
-export function printFileDpi(source: { width: number; height: number }, photo: PhotoShape, product: Size) {
-  const layout = paperLayout(product, isLandscape(photo), photo.adjust);
-  const k = source.width / photo.width_px;
-  const native =
-    photo.fit || !photo.crop
-      ? Math.max(source.width / layout.window.w, source.height / layout.window.h)
-      : (photo.crop.width * k) / layout.window.w;
-  const dpi = Math.max(300, Math.ceil(native * 25.4));
-  const limit = Math.floor((MAX_CANVAS_SIDE * 25.4) / Math.max(layout.width, layout.height));
-  return Math.min(dpi, limit);
+export const PRINT_DPI = 300;
+
+export function printFileDpi(product: Size) {
+  const limit = Math.floor((MAX_CANVAS_SIDE * 2.54) / Math.max(product.width_cm, product.height_cm));
+  return Math.min(PRINT_DPI, limit);
 }
 
 /**
@@ -353,10 +347,9 @@ async function canvasToPrintJpeg(canvas: HTMLCanvasElement, dpi: number) {
 
 /**
  * Arquivo final para a loja, em JPEG, na medida real do papel e com o dpi gravado no cabeçalho.
- * Resolução: a da foto do cliente (ver printFileDpi).
  */
 export async function renderPrintFile(source: DecodedImage, photo: PhotoShape, product: Size): Promise<Blob> {
-  const dpi = printFileDpi(source, photo, product);
+  const dpi = printFileDpi(product);
   const canvas = document.createElement("canvas");
   await renderPrint(canvas, source, photo, product, dpi / 25.4);
   return canvasToPrintJpeg(canvas, dpi);
@@ -381,8 +374,7 @@ export const MINI_SHEET = { width: 152, height: 102, gap: 8, perSheet: 2, backgr
 export type SheetItem = { source: DecodedImage; photo: PhotoShape; product: Size };
 
 export async function renderMiniSheetFile(items: SheetItem[]): Promise<Blob> {
-  const sheetLimit = Math.floor((MAX_CANVAS_SIDE * 25.4) / MINI_SHEET.width);
-  const dpi = Math.min(sheetLimit, Math.max(...items.map((it) => printFileDpi(it.source, it.photo, it.product))));
+  const dpi = Math.min(PRINT_DPI, Math.floor((MAX_CANVAS_SIDE * 25.4) / MINI_SHEET.width));
   const pxPerMm = dpi / 25.4;
   const mm = (v: number) => Math.round(v * pxPerMm);
 

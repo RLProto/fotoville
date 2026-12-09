@@ -953,7 +953,7 @@ export function Uploader({
               )}
               {/* Largura mínima em rem: com a fonte do sistema aumentada, a grade passa sozinha para uma coluna */}
               <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-                {photos.map((photo) => {
+                {photos.map((photo, index) => {
                   const lowRes = printDpi(photo, product) < LOW_DPI;
                   return (
                     <li key={photo.id} className="card flex flex-col p-3">
@@ -986,8 +986,9 @@ export function Uploader({
                           </span>
                         </button>
                       </div>
-                      <p className="mt-2 truncate text-xs text-ink-2" title={photo.file_name}>
-                        {photo.file_name}
+                      <p className="mt-2 flex min-w-0 gap-1.5 text-xs text-ink-2" title={photo.file_name}>
+                        <span className="font-semibold text-ink tabular-nums">{index + 1}</span>
+                        <span className="truncate">{photo.file_name}</span>
                       </p>
                       {lowRes && (
                         <p className="badge mt-1 self-start bg-warning-soft text-warning">
