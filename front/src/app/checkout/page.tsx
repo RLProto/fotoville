@@ -57,7 +57,8 @@ export default async function CheckoutPage() {
           name: profile?.full_name ?? "",
           cpf: profile?.cpf ?? "",
           whatsapp: profile?.whatsapp ?? "",
-          mode: last?.shipping_service === "retirada" ? "retirada" : "entrega",
+          // Padrão: retirar na loja. Do segundo pedido em diante, repete o modo do último
+          mode: last?.shipping_service && last.shipping_service !== "retirada" ? "entrega" : "retirada",
           address: (last?.shipping_address as Address | null) ?? null,
         }}
       />

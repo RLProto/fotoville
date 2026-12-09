@@ -65,7 +65,7 @@ export function CheckoutForm({
     cpf: formatCpf(initial.cpf),
     whatsapp: formatPhone(initial.whatsapp),
   });
-  const [mode, setMode] = useState<"entrega" | "retirada">(initial.mode ?? "entrega");
+  const [mode, setMode] = useState<"entrega" | "retirada">(initial.mode ?? "retirada");
   const [address, setAddress] = useState({
     cep: formatCep(initial.address?.cep ?? ""),
     street: initial.address?.street ?? "",
