@@ -4,15 +4,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderNote } from "@/components/order-note";
+import { OrderPhotos, type OrderPhoto } from "@/components/order-photos";
 import { OrderTimeline, StatusBadge } from "@/components/order-status";
 import { PixCopyButton } from "@/components/pix-copy-button";
 import QRCode from "qrcode";
 import { pix, pixCode } from "@/lib/pix";
 import { formatBRL, formatCep, formatDate } from "@/lib/format";
+import { loadAllProducts } from "@/lib/admin-orders";
 import { hasMercadoPago } from "@/lib/mercadopago";
 import { customerCanEditNote } from "@/lib/order-note";
 import { syncPayment } from "@/lib/orders";
 import { site, whatsappLink } from "@/lib/site";
+import { hasStorage, presignDownload } from "@/lib/storage";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import type { Coupon, Order, OrderItem } from "@/lib/types";
 
@@ -22,6 +25,33 @@ type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ payment_id?: string }>;
 };
+
+const PHOTO_PAGE = 1000; // o Supabase devolve no máximo 1.000 linhas por consulta
+const PHOTO_COLUMNS = "id, file_name, quantity, product_id, width_px, height_px, crop, fit, adjust, storage_key, thumb_key";
+
+/** Fotos do pedido com a miniatura assinada; sem miniatura depois que a loja apaga as imagens. */
+async function loadPhotos(supabase: Awaited<ReturnType<typeof createClient>>, order: Order): Promise<OrderPhoto[]> {
+  const rows: (OrderPhoto & { storage_key: string; thumb_key: string | null })[] = [];
+  for (let from = 0; ; from += PHOTO_PAGE) {
+    const { data } = await supabase
+      .from("photos")
+      .select(PHOTO_COLUMNS)
+      .eq("order_id", order.id)
+      .order("product_id")
+      .order("created_at")
+      .order("id")
+      .range(from, from + PHOTO_PAGE - 1);
+    rows.push(...((data ?? []) as typeof rows));
+    if (!data || data.length < PHOTO_PAGE) break;
+  }
+  const gone = Boolean(order.photos_deleted_at) || !hasStorage;
+  return Promise.all(
+    rows.map(async ({ storage_key, thumb_key, ...photo }) => ({
+      ...photo,
+      thumb_url: gone ? null : await presignDownload(thumb_key ?? storage_key),
+    })),
+  );
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -52,9 +82,12 @@ export default async function PedidoPage({ params, searchParams }: Props) {
     }
   }
 
-  const [{ data: items }, { data: coupons }] = await Promise.all([
+  const prints = order.kind === "prints";
+  const [{ data: items }, { data: coupons }, photos, products] = await Promise.all([
     supabase.from("order_items").select("*").eq("order_id", id),
     supabase.from("coupons").select("*").eq("source_order_id", id),
+    prints ? loadPhotos(supabase, order) : [],
+    prints ? loadAllProducts(createAdminClient()) : [],
   ]);
   const coupon = (coupons?.[0] ?? null) as Coupon | null;
   const address = order.shipping_address;
@@ -245,6 +278,8 @@ export default async function PedidoPage({ params, searchParams }: Props) {
           </section>
         )}
       </div>
+
+      {photos.length > 0 && <OrderPhotos photos={photos} products={products} deleted={Boolean(order.photos_deleted_at)} />}
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/conta" className="btn btn-outline">
