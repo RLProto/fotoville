@@ -10,6 +10,7 @@ const FILTERS: { value: string; label: string }[] = [
   { value: "pending", label: ORDER_STATUS_LABEL.pending },
   { value: "shipped", label: "Enviados" },
   { value: "concluidos", label: "Concluídos" },
+  { value: "cancelled", label: "Cancelados" },
 ];
 
 const PAGE = 1000; // o Supabase devolve no máximo 1.000 linhas por consulta
