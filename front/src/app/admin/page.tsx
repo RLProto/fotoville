@@ -58,7 +58,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             key={f.value}
             href={`/admin?filtro=${f.value}`}
             aria-current={filter === f.value ? "page" : undefined}
-            className={`btn btn-sm ${filter === f.value ? "btn-primary" : "btn-outline"}`}
+            className={`btn btn-sm uppercase ${filter === f.value ? "btn-primary" : "btn-outline"}`}
           >
             {f.label}
           </Link>
