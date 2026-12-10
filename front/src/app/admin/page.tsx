@@ -6,10 +6,9 @@ import { ORDER_STATUS_LABEL, type Order, type OrderStatus } from "@/lib/types";
 
 const FILTERS: { value: string; label: string }[] = [
   { value: "todos", label: "Todos" },
-  { value: "abertos", label: "Para produzir" },
   { value: "pending", label: ORDER_STATUS_LABEL.pending },
-  { value: "shipped", label: "Enviados" },
-  { value: "concluidos", label: "Concluídos" },
+  { value: "retirada", label: "Retirada" },
+  { value: "entregues", label: "Entregues" },
   { value: "cancelled", label: "Cancelados" },
 ];
 
@@ -30,7 +29,9 @@ async function loadOrders(filter: string) {
       .order("created_at", { ascending: false })
       .order("id")
       .range(from, from + PAGE - 1);
-    if (filter === "abertos") query = query.in("status", ["paid", "in_production"]);
+    if (filter === "retirada") query = query.eq("status", "ready_for_pickup");
+    else if (filter === "entregues") query = query.in("status", ["shipped", "delivered"]);
+    // Sem botão: o link da página Armazenamento ainda leva para cá.
     else if (filter === "concluidos") query = query.in("status", ["shipped", "ready_for_pickup", "delivered"]);
     else if (filter !== "todos") query = query.eq("status", filter as OrderStatus);
     const { data, error } = await query;
