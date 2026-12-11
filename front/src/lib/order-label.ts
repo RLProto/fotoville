@@ -19,7 +19,7 @@ export const LABEL_SHEET = {
   width: 99,
   height: 25.4,
   left: 6,
-  top: 10.8, // a folha tem 8,8 mm; +2 mm porque a impressora cortava o topo
+  top: 9.8, // a folha tem 8,8 mm; +1 mm porque a impressora cortava o topo (+2 passou do limite)
   gapX: 0,
   gapY: 0,
 };
