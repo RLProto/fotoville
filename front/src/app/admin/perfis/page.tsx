@@ -47,6 +47,7 @@ export default async function AdminPerfisPage() {
                 <li key={p.id}>
                   <Link
                     href={`/admin/perfis/${p.id}`}
+                    prefetch={false}
                     className="card flex items-center justify-between gap-4 p-4 transition-colors duration-150 hover:border-action"
                   >
                     <span className="min-w-0">

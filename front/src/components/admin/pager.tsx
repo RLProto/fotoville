@@ -48,7 +48,7 @@ export function Pager({
           {body}
         </span>
       ) : (
-        <Link href={href(to)} className={className} title={title}>
+        <Link href={href(to)} prefetch={false} className={className} title={title}>
           {body}
         </Link>
       );

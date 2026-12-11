@@ -65,7 +65,7 @@ export default async function AdminCuponsPage() {
                 return (
                   <tr key={c.code} className="border-b border-rule last:border-0 align-middle">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/cupons/${c.code}`} className="link font-bold tracking-wider">
+                      <Link href={`/admin/cupons/${c.code}`} prefetch={false} className="link font-bold tracking-wider">
                         {c.code}
                       </Link>
                       {c.description && <span className="block max-w-[32ch] text-sm text-ink-2">{c.description}</span>}

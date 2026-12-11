@@ -97,7 +97,7 @@ export default async function AdminCupomPage({ params }: { params: Promise<{ cod
                     <tr key={order.id} className="border-b border-rule last:border-0 align-middle">
                       <td className="px-4 py-3 whitespace-nowrap tabular-nums">{formatDateTime(u.created_at)}</td>
                       <td className="px-4 py-3">
-                        <Link href={`/admin/pedidos/${order.id}`} className="link font-semibold tabular-nums">
+                        <Link href={`/admin/pedidos/${order.id}`} prefetch={false} className="link font-semibold tabular-nums">
                           #{order.number}
                         </Link>
                       </td>

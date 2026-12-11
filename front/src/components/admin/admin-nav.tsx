@@ -30,6 +30,7 @@ export function AdminNav({ openErrors }: { openErrors: number | null }) {
             <li key={item.href}>
               <Link
                 href={item.href}
+                prefetch={false}
                 aria-current={current ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-3 font-semibold transition-colors duration-150 ${
                   current ? "border-action text-ink" : "border-transparent text-ink-2 hover:text-ink"

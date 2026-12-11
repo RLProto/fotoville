@@ -324,7 +324,7 @@ function OrderLine({ order }: { order: BatchOrder }) {
   const cancelled = order.status === "cancelled";
   return (
     <li className="grid grid-cols-[4.25rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-rule py-2 text-sm sm:grid-cols-[4.25rem_minmax(0,1fr)_auto]">
-      <Link href={`/admin/pedidos/${order.id}`} className="link font-semibold tabular-nums">
+      <Link href={`/admin/pedidos/${order.id}`} prefetch={false} className="link font-semibold tabular-nums">
         #{order.number}
       </Link>
       <span className={`break-words ${cancelled ? "text-ink-3 line-through" : ""}`}>

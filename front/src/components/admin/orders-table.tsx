@@ -267,6 +267,7 @@ export function OrdersTable({ orders: all }: { orders: Order[] }) {
                   <td className="px-3 py-1.5 whitespace-nowrap">
                     <Link
                       href={`/admin/pedidos/${order.id}`}
+                      prefetch={false}
                       className="font-bold text-action underline underline-offset-2"
                     >
                       #{order.number}
@@ -339,6 +340,7 @@ export function OrdersTable({ orders: all }: { orders: Order[] }) {
                       )}
                       <Link
                         href={`/admin/pedidos/${order.id}`}
+                      prefetch={false}
                         className="inline-flex size-9 items-center justify-center rounded-control text-ink-2 hover:bg-action-soft hover:text-action"
                         aria-label={`Detalhes do pedido ${order.number}`}
                         title="Detalhes"
