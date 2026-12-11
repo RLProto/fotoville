@@ -5,6 +5,9 @@
  */
 const sent = new Set<string>();
 
+/** Queda da internet de quem usa o site: fica registrada como aviso, que não vai para o WhatsApp. */
+const NETWORK = /Sem conexão com o site|A conexão caiu durante o envio/;
+
 export function reportError(
   scope: string,
   error: unknown,
@@ -14,6 +17,7 @@ export function reportError(
   if (typeof window === "undefined") return;
   const message =
     error instanceof Error ? `${error.name}: ${error.message}` : typeof error === "string" ? error : String(error);
+  if (NETWORK.test(message)) level = "warning";
   const key = `${scope}|${message}|${JSON.stringify(detail ?? {}).slice(0, 300)}`;
   if (sent.has(key) || sent.size >= 25) return;
   sent.add(key);

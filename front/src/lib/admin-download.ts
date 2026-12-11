@@ -163,12 +163,11 @@ export async function pickFolder({ simple = false } = {}): Promise<DirectoryHand
     if (simple) reportDownloadError("pasta escolhida", { etapa, ms: Math.round(performance.now() - started) }, "warning");
     return root;
   } catch (err) {
-    const cancelled = err instanceof DOMException && err.name === "AbortError";
-    reportDownloadError(
-      err,
-      { etapa, ms: Math.round(performance.now() - started), janela_abriu: lostFocus },
-      cancelled ? "warning" : "error",
-    );
+    // AbortError (janela fechada, ou a falha do Chrome 157 já investigada) não vai mais para o registro: eram
+    // centenas de linhas iguais, e a tela já oferece o .zip.
+    if (!(err instanceof DOMException && err.name === "AbortError")) {
+      reportDownloadError(err, { etapa, ms: Math.round(performance.now() - started), janela_abriu: lostFocus });
+    }
     return null;
   } finally {
     window.removeEventListener("blur", onBlur);

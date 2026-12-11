@@ -100,10 +100,15 @@ export function PrintPreview({
       })
       .catch((err) => {
         if (cancelled) return;
+        setFailedSrc(src);
+        // Fora do registro: foto já apagada (404, ao apagar as imagens do pedido com a tela aberta) e queda de
+        // rede (Failed to fetch, Load failed). O resto, como link vencido (400), continua registrado.
+        const message = err instanceof Error ? err.message : String(err);
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (message === "HTTP 404" || (err instanceof TypeError && /fetch|load failed|network/i.test(message))) return;
         // Só o caminho do arquivo: a URL assinada inteira não interessa e expira.
         const file = src.startsWith("blob:") ? "local" : new URL(src).pathname;
         reportError("miniatura", err, { file }, "warning");
-        setFailedSrc(src);
       });
     return () => {
       cancelled = true;

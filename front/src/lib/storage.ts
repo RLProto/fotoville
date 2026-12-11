@@ -79,12 +79,20 @@ export async function deleteObjects(keys: (string | null | undefined)[]) {
   }
 }
 
+/**
+ * URL da miniatura. Vale 24 h, e não 1 h: a tela solta a imagem longe da área visível e baixa de novo ao voltar,
+ * e quem passa mais de uma hora montando o pedido via a miniatura quebrar (o link vencido dá HTTP 400).
+ */
+export function presignThumb(photo: { thumb_key: string | null; storage_key: string }) {
+  return presignDownload(photo.thumb_key ?? photo.storage_key, { expiresIn: 60 * 60 * 24 });
+}
+
 /** Anexa a URL temporária da miniatura a cada foto. */
 export async function withThumbUrls<T extends { thumb_key: string | null; storage_key: string }>(
   photos: T[],
 ): Promise<(T & { thumb_url: string | null })[]> {
   if (!hasStorage) return photos.map((p) => ({ ...p, thumb_url: null }));
   return Promise.all(
-    photos.map(async (p) => ({ ...p, thumb_url: await presignDownload(p.thumb_key ?? p.storage_key) })),
+    photos.map(async (p) => ({ ...p, thumb_url: await presignThumb(p) })),
   );
 }

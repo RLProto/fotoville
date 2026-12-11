@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fileStem, type AdminPhoto, type OrderDownload } from "./admin-download";
 import { PRODUCTS } from "./catalog-data";
-import { deleteObjects, hasStorage, presignDownload } from "./storage";
+import { deleteObjects, hasStorage, presignDownload, presignThumb } from "./storage";
 import type { Order, Photo, Product } from "./types";
 
 /** Produtos como estão no banco, inclusive desativados (pedidos antigos apontam para eles). */
@@ -26,7 +26,7 @@ export async function loadOrderPhotos(admin: SupabaseClient, order: Order): Prom
       return {
         ...photo,
         base_name,
-        thumb_url: gone ? null : await presignDownload(photo.thumb_key ?? photo.storage_key),
+        thumb_url: gone ? null : await presignThumb(photo),
         original_url: gone ? null : await presignDownload(photo.storage_key, { downloadName: `${base_name}_original.${ext}` }),
       };
     }),

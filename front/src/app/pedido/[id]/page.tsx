@@ -15,7 +15,7 @@ import { hasMercadoPago } from "@/lib/mercadopago";
 import { customerCanEditNote } from "@/lib/order-note";
 import { syncPayment } from "@/lib/orders";
 import { site, whatsappLink } from "@/lib/site";
-import { hasStorage, presignDownload } from "@/lib/storage";
+import { hasStorage, presignThumb } from "@/lib/storage";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import type { Coupon, Order, OrderItem } from "@/lib/types";
 
@@ -48,7 +48,7 @@ async function loadPhotos(supabase: Awaited<ReturnType<typeof createClient>>, or
   return Promise.all(
     rows.map(async ({ storage_key, thumb_key, ...photo }) => ({
       ...photo,
-      thumb_url: gone ? null : await presignDownload(thumb_key ?? storage_key),
+      thumb_url: gone ? null : await presignThumb({ thumb_key, storage_key }),
     })),
   );
 }

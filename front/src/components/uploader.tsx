@@ -41,6 +41,9 @@ type Presigned = { name: string; key: string; thumbKey: string; uploadUrl: strin
 /** Foto que não foi enviada. `file` presente: a falha foi de rede ou do servidor, e dá para tentar de novo. */
 type Failure = { name: string; message: string; file?: File };
 
+/** A sessão caiu com a página aberta: o servidor respondeu 401. */
+class SessionExpired extends Error {}
+
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -52,6 +55,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error("Sem conexão com o site. Confira a internet e tente de novo.");
   }
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new SessionExpired("Sua sessão expirou. Entre de novo para continuar.");
   if (!res.ok) throw new Error(data.error ?? "Algo deu errado. Tente de novo.");
   return data as T;
 }
@@ -75,6 +79,9 @@ export function Uploader({
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; ratio: number } | null>(null);
   const [failures, setFailures] = useState<Failure[]>([]);
+  /** Sessão caída no meio do envio: as fotos que faltam não são enviadas, e uma só mensagem pede o login. */
+  const [sessionLost, setSessionLost] = useState(false);
+  const sessionLostRef = useRef(false);
   /** Fotos que já estavam na lista (mesmo nome e medidas) e ficaram de fora do envio, até o cliente confirmar. */
   const [skipped, setSkipped] = useState<File[]>([]);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -341,6 +348,8 @@ export function Uploader({
     const report = () =>
       setProgress({ done, total: valid.length, ratio: ratios.reduce((a, b) => a + b, 0) / valid.length });
     report();
+    sessionLostRef.current = false;
+    setSessionLost(false);
 
     await runPool(
       valid.map((file, index) => ({ file, index })),
@@ -350,6 +359,12 @@ export function Uploader({
         let step = "leitura da imagem";
         /** O servidor recusou o arquivo (formato, tamanho): tentar de novo não adianta. */
         let rejectedByServer = false;
+        if (sessionLostRef.current) {
+          ratios[index] = 1;
+          done += 1;
+          report();
+          return;
+        }
         try {
           if (await isHeic(file)) {
             step = "conversão HEIC";
@@ -399,6 +414,14 @@ export function Uploader({
           setPhotos((list) => [...list, photo]);
           sent += 1;
         } catch (err) {
+          if (err instanceof SessionExpired) {
+            if (!sessionLostRef.current) {
+              sessionLostRef.current = true;
+              setSessionLost(true);
+              reportError("envio", err, { ...fileDetail(file), etapa: step, product: product.id, fotos: valid.length });
+            }
+            return;
+          }
           reportError("envio", err, { ...fileDetail(file), etapa: step, product: product.id });
           const unreadable = err instanceof DOMException && err.name === "NotReadableError";
           const message = unreadable
@@ -799,6 +822,22 @@ export function Uploader({
           <p className="sr-only" role="status" aria-live="polite">
             {notice}
           </p>
+
+          {sessionLost && (
+            <div className="alert alert-danger mt-4" role="alert">
+              <WarningIcon size={20} aria-hidden className="mt-0.5 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">Sua sessão expirou</p>
+                <p className="mt-1">Entre de novo e selecione as fotos que faltaram.</p>
+                <Link
+                  href={`/entrar?proximo=${encodeURIComponent(`/enviar/${product.id}`)}`}
+                  className="btn btn-primary btn-sm mt-2"
+                >
+                  Entrar
+                </Link>
+              </div>
+            </div>
+          )}
 
           {failures.length > 0 && (
             <div className="alert alert-danger mt-4" role="alert">
