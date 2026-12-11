@@ -7,6 +7,7 @@ import { ORDER_STATUS_LABEL, type Order, type OrderStatus } from "@/lib/types";
 const FILTERS: { value: string; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "pending", label: ORDER_STATUS_LABEL.pending },
+  { value: "in_production", label: "Produzir" },
   { value: "retirada", label: "Retirada" },
   { value: "entregues", label: "Entregues" },
   { value: "cancelled", label: "Cancelados" },
