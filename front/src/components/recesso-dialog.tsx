@@ -4,15 +4,23 @@ import { XIcon } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
-/** Recesso de fim de ano 2026/2027. Depois de FIM o aviso some sozinho; depois pode sair do código. */
-const INICIO = new Date("2026-12-24T17:30:00-03:00");
+/**
+ * Recesso de fim de ano: loja fechada de 24/12/2026 a 10/01/2027; pedidos feitos depois das 17h30 de 23/12
+ * saem a partir de 11/01/2027. Depois de FIM o aviso some sozinho; depois pode sair do código.
+ */
+const CORTE = new Date("2026-12-23T17:30:00-03:00");
+const INICIO = new Date("2026-12-24T00:00:00-03:00");
 const FIM = new Date("2027-01-11T00:00:00-03:00");
 const KEY = "fotoville:aviso-recesso";
 const FORA = ["/admin", "/checkout"];
 
 const semAssinatura = () => () => {};
-const jaComecou = () => Date.now() >= INICIO.getTime();
-const noServidor = () => false;
+/** 0: antes do corte; 1: depois do corte, loja ainda aberta; 2: em recesso. */
+const fase = () => {
+  const agora = Date.now();
+  return agora >= INICIO.getTime() ? 2 : agora >= CORTE.getTime() ? 1 : 0;
+};
+const noServidor = () => 0;
 
 /**
  * Aviso de recesso. No site: uma vez por visita (aba), em qualquer página fora do painel e do pagamento.
@@ -21,8 +29,8 @@ const noServidor = () => false;
 export function RecessoDialog({ sempre = false }: { sempre?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
-  // O texto muda quando o recesso começa; a página em cache pode ter sido gerada antes disso
-  const emRecesso = useSyncExternalStore(semAssinatura, jaComecou, noServidor);
+  // O texto muda no corte e no início do recesso; a página em cache pode ter sido gerada antes disso
+  const etapa = useSyncExternalStore(semAssinatura, fase, noServidor);
 
   useEffect(() => {
     if (Date.now() >= FIM.getTime()) return;
@@ -76,18 +84,21 @@ export function RecessoDialog({ sempre = false }: { sempre?: boolean }) {
 
       <div className="p-6">
         <div id="recesso-texto">
-          <p className="text-lg">
-            {emRecesso ? (
-              "A Fotoville está em recesso."
+          <p className="text-lg text-ink-2">Caros clientes,</p>
+          <p className="mt-2 text-lg">
+            {etapa === 2 ? (
+              <>
+                A Fotoville está de recesso até <strong className="font-bold whitespace-nowrap">10/01</strong>.
+              </>
             ) : (
               <>
-                A Fotoville entra em recesso em <strong className="font-bold whitespace-nowrap">24/12, às 17h30</strong>.
+                A Fotoville estará de recesso entre <strong className="font-bold whitespace-nowrap">24/12 e 10/01</strong>.
               </>
             )}
           </p>
           <p className="mt-4 rounded-control bg-warning-soft px-4 py-3">
-            Pedidos feitos {emRecesso ? "agora" : "depois disso"} só serão entregues{" "}
-            <strong className="font-bold whitespace-nowrap">após 11/01/2027</strong>.
+            {etapa === 0 ? "Pedidos feitos após as 17h30 de 23/12" : "Pedidos feitos agora"} só serão entregues{" "}
+            <strong className="font-bold whitespace-nowrap">a partir de 11/01/2027</strong>.
           </p>
           <p className="mt-4 font-semibold text-ink-2">Boas festas!</p>
         </div>
