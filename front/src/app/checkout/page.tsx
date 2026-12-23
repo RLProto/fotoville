@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout-form";
 import { OrderSteps } from "@/components/order-steps";
+import { RecessoDialog } from "@/components/recesso-dialog";
 import { belowMinimum, loadCartPhotos, summarizeCart } from "@/lib/cart";
 import { getProducts } from "@/lib/catalog";
 import { site } from "@/lib/site";
@@ -43,6 +44,7 @@ export default async function CheckoutPage() {
       </Link>
       <OrderSteps current={4} className="mt-2" />
       <h1 className="mt-3 mb-8 display-md text-3xl sm:text-4xl">Entrega e pagamento</h1>
+      <RecessoDialog sempre />
 
       <CheckoutForm
         lines={cart.lines.map((l) => ({
