@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarStarIcon, XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
@@ -20,7 +20,6 @@ const noServidor = () => false;
  */
 export function RecessoDialog({ sempre = false }: { sempre?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const okRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   // O texto muda quando o recesso começa; a página em cache pode ter sido gerada antes disso
   const emRecesso = useSyncExternalStore(semAssinatura, jaComecou, noServidor);
@@ -37,8 +36,8 @@ export function RecessoDialog({ sempre = false }: { sempre?: boolean }) {
     }
     if (dialogRef.current?.open) return;
     dialogRef.current?.showModal();
-    // Foco no "Entendi", não no X do canto
-    okRef.current?.focus();
+    // Foco na própria janela: o leitor de tela lê o aviso, e nenhum botão aparece contornado no celular
+    dialogRef.current?.focus();
     // Só na chegada: navegar pelo site não reabre o aviso
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sempre]);
@@ -54,22 +53,22 @@ export function RecessoDialog({ sempre = false }: { sempre?: boolean }) {
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       aria-labelledby="recesso-titulo"
       aria-describedby="recesso-texto"
       onClose={remember}
       onClick={(e) => e.target === dialogRef.current && dialogRef.current.close()}
       className="m-auto w-[min(100vw-1.5rem,27rem)] max-w-none overflow-hidden rounded-panel bg-surface p-0 shadow-lift outline-none backdrop:bg-ink/70"
     >
-      <div className="relative bg-blade-plum px-6 pt-6 pb-5 text-surface">
-        <CalendarStarIcon size={34} aria-hidden />
-        <h2 id="recesso-titulo" className="display-md mt-3 text-2xl text-balance">
+      <div className="flex items-start justify-between gap-3 bg-blade-plum py-5 pr-3 pl-6 text-surface">
+        <h2 id="recesso-titulo" className="display-md pt-1.5 text-2xl text-balance">
           Recesso de fim de ano
         </h2>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Fechar aviso"
-          className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-control text-surface hover:bg-surface/15 focus-visible:outline-surface"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-surface hover:bg-surface/15 focus-visible:outline-surface"
         >
           <XIcon size={22} aria-hidden />
         </button>
@@ -77,22 +76,22 @@ export function RecessoDialog({ sempre = false }: { sempre?: boolean }) {
 
       <div className="p-6">
         <div id="recesso-texto">
-          <p className="text-lg text-ink-2">
+          <p className="text-lg">
             {emRecesso ? (
-              <>A Fotoville está em recesso.</>
+              "A Fotoville está em recesso."
             ) : (
               <>
-                A Fotoville entra em recesso a partir de <strong className="font-bold text-ink">24/12/2026</strong>.
+                A Fotoville entra em recesso em <strong className="font-bold whitespace-nowrap">24/12, às 17h30</strong>.
               </>
             )}
           </p>
-          <p className="mt-4 rounded-control bg-warning-soft px-4 py-3 text-ink">
-            {emRecesso ? "Pedidos feitos agora" : "Pedidos feitos após as 17h30 de 24/12"} só serão entregues{" "}
+          <p className="mt-4 rounded-control bg-warning-soft px-4 py-3">
+            Pedidos feitos {emRecesso ? "agora" : "depois disso"} só serão entregues{" "}
             <strong className="font-bold whitespace-nowrap">após 11/01/2027</strong>.
           </p>
-          <p className="display-md mt-5 text-xl">Boas festas!</p>
+          <p className="mt-4 font-semibold text-ink-2">Boas festas!</p>
         </div>
-        <button type="button" onClick={() => dialogRef.current?.close()} ref={okRef} className="btn btn-primary mt-6 w-full">
+        <button type="button" onClick={() => dialogRef.current?.close()} className="btn btn-primary mt-6 w-full">
           Entendi
         </button>
       </div>
